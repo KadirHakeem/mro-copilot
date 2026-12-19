@@ -1,0 +1,4 @@
+{"id": "q001", "question": "REPLACE: a procedure question whose answer you have checked in the handbook", "expected_keywords": ["keyword1", "keyword2"], "expected_pages": [0], "answerable": true}
+{"id": "q002", "question": "REPLACE: a definition question, e.g. what a term in Chapter 1 means", "expected_keywords": ["keyword"], "expected_pages": [0], "answerable": true}
+{"id": "q003", "question": "What is the recommended torque for the main rotor bolts on a Boeing 787?", "expected_keywords": [], "expected_pages": [], "answerable": false}
+{"id": "q004", "question": "Who won the 2022 FIFA World Cup?", "expected_keywords": [], "expected_pages": [], "answerable": false}

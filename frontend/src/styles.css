@@ -1,0 +1,35 @@
+:root {
+  font-family: "Inter", system-ui, sans-serif;
+  color: #1c2430;
+  background: #f4f6f8;
+}
+body { margin: 0; }
+.wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px; }
+h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+.tag { color: #5a6573; margin-top: 6px; }
+.ask { display: flex; gap: 8px; margin-top: 24px; }
+.ask input {
+  flex: 1; padding: 12px 14px; font-size: 1rem;
+  border: 1px solid #cfd6de; border-radius: 8px; background: #fff;
+}
+.ask button {
+  padding: 12px 20px; border: 0; border-radius: 8px;
+  background: #1f4e79; color: #fff; font-weight: 600; cursor: pointer;
+}
+.ask button:disabled { opacity: 0.6; cursor: wait; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.examples button {
+  border: 1px solid #cfd6de; background: #fff; border-radius: 999px;
+  padding: 6px 12px; font-size: 0.85rem; cursor: pointer; color: #1f4e79;
+}
+.result { margin-top: 28px; }
+.answer {
+  white-space: pre-wrap; background: #fff; padding: 18px;
+  border-radius: 10px; border: 1px solid #e1e6eb; line-height: 1.55;
+}
+.meta { color: #7a8593; font-size: 0.8rem; }
+.sources { padding-left: 18px; }
+.sources li { margin-bottom: 12px; }
+.sources p { margin: 4px 0 0; color: #5a6573; font-size: 0.85rem; }
+.error { color: #b42318; }
+footer { margin-top: 40px; font-size: 0.8rem; color: #7a8593; }

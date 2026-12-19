@@ -1,0 +1,33 @@
+# secrets
+.env
+*.key
+
+# documents (download yourself; see docs/sources.md)
+data/raw/*
+!data/raw/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# node
+node_modules/
+frontend/dist/
+
+# eval outputs with raw answers (commit only the summary table)
+evals/results/*.jsonl
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# logs and local machine info
+*.log
+logs/
+.claude/settings.local.json
+*.local.*
+screenshots/
