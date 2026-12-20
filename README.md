@@ -43,14 +43,12 @@ It runs **fully on local hardware** with open-source models, because real engine
 
 <!-- Fill in after running `python -m evals.run_evals`. This table is what reviewers read. -->
 
-| Model | Quantization | Accuracy | Cited correctly | Refused when it should | Median latency | Runs offline |
+| Model | Quantization | Accuracy | Included a citation | Refused when it should | Median latency | Runs offline |
 |---|---|---|---|---|---|---|
-| qwen2.5:3b | Q4 | – | – | – | – | ✅ |
-| qwen2.5:7b | Q4 | – | – | – | – | ✅ |
-| llama3.1:8b | Q4 | – | – | – | – | ✅ |
-| Cloud model (comparison) | – | – | – | – | – | ❌ |
+| qwen2.5:3b | Q4 | 85% | 85% | 100% | 85.5 s | ✅ |
+| qwen2.5:7b – coming soon | | | | | | |
 
-**Findings:** <!-- e.g. "The 7B model matched the cloud model on X% of questions at Y× the latency on CPU; the 3B model was fast but hallucinated part references." -->
+**Findings:** On a 24-question eval (20 answerable, 4 unanswerable), retrieval found an expected handbook page for 95% of the answerable questions. qwen2.5:3b never answered an unanswerable question: it refused all 4. The trade-off is speed, with a median of about 85 s per answer on a CPU-only laptop. Its 3 misses were wrong or incomplete answers that still carried a citation, so users should check the cited page.
 
 ## Architecture
 
@@ -105,7 +103,7 @@ What I'd add before deploying this inside a company:
 ## Roadmap
 
 - [x] Ingestion, hybrid retrieval, cited answers, basic UI
-- [ ] Eval set (50+ questions) and results table
+- [x] Eval set (24 questions) and results table
 - [ ] Local vs. cloud comparison
 - [ ] Agent: turn a technician's free-text note into a structured nonconformance (MRB) report
 - [ ] Reranker, Docker image for the API, eval run in CI
