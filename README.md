@@ -43,12 +43,30 @@ It runs **fully on local hardware** with open-source models, because real engine
 
 <!-- Fill in after running `python -m evals.run_evals`. This table is what reviewers read. -->
 
-| Model | Quantization | Accuracy | Included a citation | Refused when it should | Median latency | Runs offline |
-|---|---|---|---|---|---|---|
-| qwen2.5:3b | Q4 | 85% | 85% | 100% | 85.5 s | ✅ |
-| qwen2.5:7b – coming soon | | | | | | |
+| Config | Quantization | Accuracy (correct / 24) | Keywords right | Included a citation | Refused when it should | Median latency | Compute time per correct answer | Runs offline |
+|---|---|---|---|---|---|---|---|---|
+| qwen2.5:1.5b | Q4 | 21% (5) | 85% | 5% | 100% | 45 s | 3.7 min | ✅ |
+| qwen2.5:3b | Q4 | 67% (16) | 85% | 75% | 100% | 96 s | 2.4 min | ✅ |
+| Router 1.5b → 3b | Q4 | 67% (16) | 85% | 75% | 100% | 137 s | 3.5 min | ✅ |
+| qwen2.5:7b | Q4 | not measured on 16 GB laptop ([Hardware sizing](#hardware-sizing)) | | | | | | ✅ |
 
-**Findings:** On a 24-question eval (20 answerable, 4 unanswerable), retrieval found an expected handbook page for 95% of the answerable questions. qwen2.5:3b never answered an unanswerable question: it refused all 4. The trade-off is speed, with a median of about 85 s per answer on a CPU-only laptop. Its 3 misses were wrong or incomplete answers that still carried a citation, so users should check the cited page.
+**Correct** = all expected keywords plus at least one `[n]` citation for the 20 answerable questions; a refusal for the 4 unanswerable ones. Cost per correct answer is $0 for every row, because all models run locally, so compute time per correct answer is shown instead. Full details: [model card](docs/model-card.md).
+
+**Findings:** On the 24-question eval, retrieval found an expected handbook page for 95% of answerable questions, and every configuration refused all 4 unanswerable questions. qwen2.5:1.5b knew the answer as often as 3b (keywords right on 85% of answerable questions) but cited a source only once, so the router escalated 23 of 24 questions to 3b. It matched 3b's 67% accuracy while taking about 40 s longer per answer, so with these models the router adds latency, not accuracy. Teaching the small model to cite is the obvious next step. 3b's misses were 5 correct answers with no citation and 3 wrong or incomplete answers that still carried a citation, so users should check the cited page. Times are medians on a CPU-only laptop.
+
+## Hardware sizing
+
+Measured during the eval runs, sampled every 5 s, on a 16 GB RAM laptop with 8 CPU cores and no GPU. The models ran through Ollama in Docker Desktop (7.7 GB memory limit), with VS Code open. All models are Q4.
+
+| Model | Model in RAM | Ollama container peak* | Lowest free RAM on the laptop | Median time per answer | Fits this laptop? |
+|---|---|---|---|---|---|
+| qwen2.5:1.5b | 1.1 GB | 3.5 GB | 2.2 GB | 45 s | Yes |
+| qwen2.5:3b | 2.0 GB | 3.1 GB | 1.0 GB | 96 s | Yes |
+| qwen2.5:7b | 4.7 GB | 6.2 GB | 0.07 GB | not measured (222 s and 256 s for the 2 answers it gave) | **No** |
+
+\*Includes the 0.36 GB embedding model, Ollama's working memory and file cache left over from models loaded earlier, so it does not scale with model size: the 1.5b run came after the 7b run. "Model in RAM" is the per-model figure to size against.
+
+**7B does not fit a 16 GB laptop in everyday use.** With it loaded, free RAM fell to 0.07 GB and Windows started swapping. The eval run was stopped twice for low memory, after 2 of 24 answers, so 7B is marked "not measured". As a rough estimate, not a measurement, running 7B comfortably needs about 6.5 GB free for Ollama on top of the OS and normal apps: 24 GB of RAM or more, or a GPU with 8 GB of VRAM.
 
 ## Architecture
 
@@ -67,7 +85,8 @@ Question ──► FastAPI /ask ──► hybrid retrieve (vector + keyword, RRF
 ```bash
 # 1. Start Postgres (pgvector) and Ollama
 docker compose up -d
-docker exec -it mro-ollama ollama pull qwen2.5:7b
+docker exec -it mro-ollama ollama pull qwen2.5:1.5b
+docker exec -it mro-ollama ollama pull qwen2.5:3b
 docker exec -it mro-ollama ollama pull nomic-embed-text
 
 # 2. Add public documents (see docs/sources.md), then ingest
@@ -82,7 +101,7 @@ uvicorn app.main:app --reload            # http://localhost:8000/docs
 cd ../frontend && npm install && npm run dev   # http://localhost:5173
 
 # 4. Run the evals
-cd .. && python -m evals.run_evals --model qwen2.5:7b
+cd .. && python -m evals.run_evals            # qwen2.5:1.5b, qwen2.5:3b and the router
 ```
 
 ## Data

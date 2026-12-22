@@ -1,0 +1,17 @@
+{
+  "_comment": "USD per million tokens. Local Ollama models are $0 compute (hardware and electricity are not counted). Update cloud prices from the source link and change retrieved_on.",
+  "currency": "USD",
+  "unit": "per_million_tokens",
+  "local": {
+    "input": 0.0,
+    "output": 0.0
+  },
+  "cloud": {
+    "claude-sonnet-5-5": {
+      "input": 2.0,
+      "output": 10.0,
+      "retrieved_on": "2026-12-21",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+    }
+  }
+}

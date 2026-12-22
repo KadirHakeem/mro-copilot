@@ -15,11 +15,28 @@ nomic-embed-text) · React + TypeScript (Vite) · Docker Compose · GitHub Actio
 - Keep answers grounded: the model must cite [n] sources and refuse when not covered.
 - Run `pytest backend/tests` before every commit.
 
-## Next tasks (in order)
-1. Write 50 real eval questions in `evals/questions.jsonl` (checked against the handbook, with pages).
-2. Run evals for qwen2.5:3b, qwen2.5:7b, llama3.1:8b and fill the README results table.
-3. Add the cloud comparison run and write the findings paragraph.
-4. Add `/report` endpoint: free-text technician note → structured nonconformance JSON (Pydantic schema,
-   Ollama `format` = JSON schema), with a UI tab.
-5. Add a reranker step, a Dockerfile for the API, and a CI job that runs a small eval subset.
-6. Record a 20-second demo GIF for the README.
+## Next tasks
+
+### NOW — Task A: Cost per answer + model routing
+1. Log for every /ask: model, prompt tokens, output tokens, latency, and estimated cost (local = $0
+   compute; cloud = tokens × published price, price kept in a config file). Write logs to `logs/`
+   (already gitignored).
+2. Add a router: qwen2.5:3b answers first; if it refuses or cites nothing, escalate to a bigger model
+   (qwen2.5:7b, or cloud if ANTHROPIC_API_KEY is set).
+3. Extend `evals/run_evals.py` to report accuracy, median latency and cost per correct answer for:
+   3b only, 7b only, router.
+4. Add `docs/model-card.md`: intended use, data source (FAA handbook), limitations, eval results.
+5. Run pytest, show me the results table, do not commit.
+
+### LATER — Task B (log only, don't build)
+LoRA fine-tune a small Qwen model with PyTorch + Hugging Face PEFT on a free Colab GPU to produce the
+MRB report format; compare against the base model on the evals.
+
+### Backlog (earlier list, not yet finished)
+- Grow `evals/questions.jsonl` to 50 real questions checked against the handbook, with pages (24 so far).
+- Run evals for qwen2.5:7b and llama3.1:8b and fill the README results table (qwen2.5:3b done).
+- Add the cloud comparison run and write the findings paragraph.
+- Add `/report` endpoint: free-text technician note → structured nonconformance JSON (Pydantic schema,
+  Ollama `format` = JSON schema), with a UI tab.
+- Add a reranker step, a Dockerfile for the API, and a CI job that runs a small eval subset.
+- Record a 20-second demo GIF for the README.

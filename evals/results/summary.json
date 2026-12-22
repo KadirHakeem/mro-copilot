@@ -1,0 +1,44 @@
+{
+  "page_hit": "95%",
+  "configs": [
+    {
+      "config": "qwen2.5:1.5b",
+      "questions": 24,
+      "correct": 5,
+      "accuracy": "21%",
+      "keyword_hit": "85%",
+      "cited": "5%",
+      "refused_ok": "100%",
+      "median_latency_s": 44.7,
+      "total_cost_usd": 0.0,
+      "cost_per_correct_usd": 0.0,
+      "escalated": 0
+    },
+    {
+      "config": "qwen2.5:3b",
+      "questions": 24,
+      "correct": 16,
+      "accuracy": "67%",
+      "keyword_hit": "85%",
+      "cited": "75%",
+      "refused_ok": "100%",
+      "median_latency_s": 95.6,
+      "total_cost_usd": 0.0,
+      "cost_per_correct_usd": 0.0,
+      "escalated": 0
+    },
+    {
+      "config": "router",
+      "questions": 24,
+      "correct": 16,
+      "accuracy": "67%",
+      "keyword_hit": "85%",
+      "cited": "75%",
+      "refused_ok": "100%",
+      "median_latency_s": 136.6,
+      "total_cost_usd": 0.0,
+      "cost_per_correct_usd": 0.0,
+      "escalated": 23
+    }
+  ]
+}

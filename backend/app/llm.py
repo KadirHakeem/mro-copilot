@@ -1,4 +1,6 @@
 """Model calls: local (Ollama) for embeddings and chat, optional cloud chat for comparison."""
+import time
+
 import httpx
 
 from .config import ANTHROPIC_API_KEY, CHAT_MODEL, CLOUD_MODEL, EMBED_MODEL, OLLAMA_URL
@@ -31,11 +33,23 @@ def build_context(chunks: list[dict]) -> str:
     return "\n\n".join(parts)
 
 
-def answer(question: str, chunks: list[dict], model: str | None = None) -> str:
+def generate(question: str, chunks: list[dict], model: str | None = None) -> dict:
+    """One model call. Returns text, token counts and latency so callers can log cost."""
     model = model or CHAT_MODEL
     user_msg = f"Sources:\n\n{build_context(chunks)}\n\nQuestion: {question}"
+    t0 = time.perf_counter()
     if model.startswith("claude"):
-        return _answer_cloud(user_msg, model)
+        out = _answer_cloud(user_msg, model)
+    else:
+        out = _answer_local(user_msg, model)
+    return {"model": model, **out, "latency_ms": int((time.perf_counter() - t0) * 1000)}
+
+
+def answer(question: str, chunks: list[dict], model: str | None = None) -> str:
+    return generate(question, chunks, model)["text"]
+
+
+def _answer_local(user_msg: str, model: str) -> dict:
     resp = httpx.post(
         f"{OLLAMA_URL}/api/chat",
         json={
@@ -50,10 +64,15 @@ def answer(question: str, chunks: list[dict], model: str | None = None) -> str:
         timeout=600,
     )
     resp.raise_for_status()
-    return resp.json()["message"]["content"].strip()
+    data = resp.json()
+    return {
+        "text": data["message"]["content"].strip(),
+        "prompt_tokens": data.get("prompt_eval_count", 0),
+        "output_tokens": data.get("eval_count", 0),
+    }
 
 
-def _answer_cloud(user_msg: str, model: str) -> str:
+def _answer_cloud(user_msg: str, model: str) -> dict:
     if not ANTHROPIC_API_KEY:
         raise RuntimeError("Set ANTHROPIC_API_KEY in .env to run the cloud comparison.")
     resp = httpx.post(
@@ -63,14 +82,21 @@ def _answer_cloud(user_msg: str, model: str) -> str:
             "anthropic-version": "2023-06-01",
             "content-type": "application/json",
         },
+        # No temperature: Claude Sonnet 5.5 rejects non-default sampling values.
+        # Thinking is on by default and counts as output tokens, so leave room for it.
         json={
             "model": model or CLOUD_MODEL,
-            "max_tokens": 1024,
-            "temperature": 0.1,
+            "max_tokens": 16000,
             "system": SYSTEM_PROMPT,
             "messages": [{"role": "user", "content": user_msg}],
         },
-        timeout=120,
+        timeout=300,
     )
     resp.raise_for_status()
-    return "".join(b.get("text", "") for b in resp.json()["content"]).strip()
+    data = resp.json()
+    usage = data.get("usage", {})
+    return {
+        "text": "".join(b.get("text", "") for b in data["content"] if b.get("type") == "text").strip(),
+        "prompt_tokens": usage.get("input_tokens", 0),
+        "output_tokens": usage.get("output_tokens", 0),
+    }
